@@ -125,6 +125,17 @@ Two folders whose names match after the date — `2005-06-07-london` and
 `2026-06-16-london` — would both want `/album/london/`. The build stops with both
 folder names rather than writing one album over the other.
 
+### An album URL can name a picture
+
+`/album/greenage/#2cYt7ssPG` is the album, opened at that item's tile. Every tile
+carries its id as a fragment, and an item page's link back to the album uses one —
+so returning from a picture lands on it rather than at the top of the page.
+
+The fragment is only ever a starting position. The page is the same page with or
+without it, and an album whose fragment names an item it no longer holds simply
+opens at the top. See [Design](/design/) for why the return path is an address
+rather than a remembered scroll offset.
+
 ### Redirects
 
 `/albums/`, `/album/`, `/media/` and `/photos/` all land on `/`. Per album, the

@@ -379,6 +379,15 @@ main {
 
 .cell {
   flex: var(--ar) 1 calc(var(--ar) * var(--row));
+  /* Where a tile lands when the album is opened at its own fragment: a quarter
+     of the way down, so the pictures around it come back with it. */
+  scroll-margin-top: 25vh;
+}
+
+/* Coming back from an item opens the album at its tile. The ring says which. */
+.cell:target .tile {
+  outline: 2px solid var(--text-strong);
+  outline-offset: 2px;
 }
 
 /* Whatever opens the page has nothing above it to separate from. */

@@ -238,6 +238,42 @@ swallows the key first, so a search field added later needs no change here. The 
 icons carry their key in the `title` attribute, because a shortcut nobody can
 discover is a shortcut nobody uses.
 
+## The way back lands on the picture you left
+
+An album is a long page. Opening a picture and returning used to put you at the top
+of it, which on a hundred-item album means scrolling back to where you already were.
+
+Back would have restored the position, and does — but only for one step. Walk
+forward through four pictures with `→` and the album is five entries behind you,
+so the way back is the `Album` link on the item page, or `A`. That is a fresh
+navigation, and a fresh navigation lands at the top.
+
+So the link says where to land. Every tile carries its item's id, and an item page
+points its album link at `#<id>`: `/album/greenage/#2cYt7ssPG`. Coming back is
+ordinary fragment navigation, the tile is marked with a ring while it is the
+document's `:target`, and `scroll-margin-top` on `.cell` seats it a quarter of the
+way down so the pictures around it come back with it.
+
+### An address, not a remembered offset
+
+The obvious alternative is to store the album's scroll offset and put it back. It
+was rejected on three counts. It fires on visits that were never a return, so
+opening an album fresh drops you into the middle of it. It is a pixel count, which
+is wrong the moment the album gains a picture, the window is resized, or the sort is
+reversed. And it is invisible — nothing in the URL says why you are where you are.
+
+An id survives all of that, because it names the thing rather than its position. It
+is also shareable: the address means "this album, at this picture", which is a
+useful link to send whether or not it was reached by pressing `A`.
+
+The one thing the browser is not left to do by itself is the scroll. `scroll-behavior`
+is `smooth`, so a tile far down a long album would be reached by animating the whole
+way there, and the fragment is anchored on a schedule that is the browser's business
+rather than ours — which matters, because the sort toggle reorders the grid from a
+script. A last, instant scroll makes every browser agree. It runs only on a fresh
+navigation: a reload or a Back carries the visitor's own position, and that is the
+better answer than the fragment's.
+
 ## Spacing and type
 
 Spacing is a golden-ratio scale carried over from the site's first version:

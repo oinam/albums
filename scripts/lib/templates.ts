@@ -97,7 +97,7 @@ const HELP = `<dialog class="help" aria-labelledby="help-title">
 </div>
 <dl class="help-keys">
 <dt><kbd>&larr;</kbd><kbd>&rarr;</kbd></dt><dd>The picture before, and the one after</dd>
-<dt><kbd>A</kbd></dt><dd>Back to the album</dd>
+<dt><kbd>A</kbd></dt><dd>Back to the album, at this picture</dd>
 <dt><kbd>R</kbd></dt><dd>Something at random</dd>
 <dt><kbd>H</kbd></dt><dd>Every album</dd>
 <dt><kbd>?</kbd><kbd>/</kbd></dt><dd>This window</dd>
@@ -214,6 +214,7 @@ ${HELP}
 <script>${TOGGLE_SCRIPT}</script>
 <script>${KEYS_SCRIPT}</script>
 <script>${SORT_SCRIPT}</script>
+<script>${ANCHOR_SCRIPT}</script>
 ${edit}</body>
 </html>
 `;
@@ -275,6 +276,29 @@ paint(v)}
 set(stored());
 b.addEventListener("click",function(){var v=now==="newest"?"oldest":"newest";try{localStorage.setItem("album-sort",v)}catch(e){}set(v)})})()`;
 
+/**
+ * An album opened at `#<id>` lands on that tile — which is how an item page
+ * points its way back to the picture you were looking at.
+ *
+ * The browser would do this on its own, and very nearly does. Two things are
+ * left to it that should not be. The scroll it performs is subject to
+ * `scroll-behavior: smooth`, so a tile far down a long album is reached by
+ * animating the whole way there; and when it anchors, relative to the sort
+ * toggle reordering the grid from a script, is the browser's business rather
+ * than ours. Doing it last and instantly makes every browser agree.
+ *
+ * Only on a fresh navigation, though. A reload or a Back carries a scroll
+ * position of its own, and where the visitor actually was beats where the
+ * fragment points — anchoring there would throw away the better answer.
+ *
+ * Where the tile lands is still the stylesheet's decision: `scroll-margin-top`
+ * on `.cell` holds it, so `block:"start"` here means "wherever the CSS says".
+ */
+const ANCHOR_SCRIPT = `(function(){try{var n=performance.getEntriesByType("navigation")[0];
+if(n&&n.type!=="navigate")return;
+var el=location.hash&&document.getElementById(location.hash.slice(1));
+if(el)el.scrollIntoView({block:"start",behavior:"instant"})}catch(e){}})()`;
+
 function coverImage(cfg: SiteConfig, album: Album, item: Item): string {
   return item.kind === "video"
     ? posterThumbUrl(cfg, album.slug, item, "wide")
@@ -308,7 +332,9 @@ function tile(cfg: SiteConfig, album: Album, item: Item, index: number): string 
   // The ratio drives both the crop and the row maths: an item's flex-basis and
   // flex-grow are both proportional to it, so every item in a row lands on the
   // same height and the row fills the width exactly.
-  const cell = `class="cell" style="--ar:${orientation === "wide" ? "1.3333" : "0.75"}"`;
+  // The id makes the tile addressable: an item page points its way back here at
+  // `#<id>`, so returning to the album lands on the picture you were looking at.
+  const cell = `class="cell" id="${item.id}" style="--ar:${orientation === "wide" ? "1.3333" : "0.75"}"`;
 
   if (item.kind === "audio") {
     return `<li ${cell}><a class="tile" href="${href}" aria-label="${esc(item.title ?? item.file)}">
@@ -518,7 +544,7 @@ export function renderItem(
     body: `${stage(cfg, album, item)}
 ${itemMeta(item)}
 <nav class="pager">
-<p class="pager-crumb">${HOME_CRUMB}<a class="pager-album" href="${albumPath(album)}" title="Album (A)">${esc(albumCaption(album))}</a></p>
+<p class="pager-crumb">${HOME_CRUMB}<a class="pager-album" href="${albumPath(album)}#${item.id}" title="Album (A)">${esc(albumCaption(album))}</a></p>
 <span class="pager-icons">
 ${prev ? `<a class="icon" href="${itemPath(prev)}" rel="prev" aria-label="Previous" title="Previous (←)">${ICON.prev}</a>` : `<span class="icon is-off" aria-hidden="true">${ICON.prev}</span>`}
 <a class="icon" href="/random/" aria-label="A random item" title="Random (R)">${ICON.random}</a>
