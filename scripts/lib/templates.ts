@@ -301,8 +301,8 @@ if(el)el.scrollIntoView({block:"start",behavior:"instant"})}catch(e){}})()`;
 
 function coverImage(cfg: SiteConfig, album: Album, item: Item): string {
   return item.kind === "video"
-    ? posterThumbUrl(cfg, album.slug, item, "wide")
-    : thumbUrl(cfg, album.slug, item.file, "wide");
+    ? posterThumbUrl(cfg, album.store, item, "wide")
+    : thumbUrl(cfg, album.store, item.file, "wide");
 }
 
 /**
@@ -346,8 +346,8 @@ ${AUDIO_ART}
   const { width, height } = thumbSize(cfg, orientation);
   const src =
     item.kind === "video"
-      ? esc(posterThumbUrl(cfg, album.slug, item, orientation))
-      : esc(thumbUrl(cfg, album.slug, item.file, orientation));
+      ? esc(posterThumbUrl(cfg, album.store, item, orientation))
+      : esc(thumbUrl(cfg, album.store, item.file, orientation));
   const badge = item.kind === "video" ? `<span class="badge">Video</span>` : "";
 
   return `<li ${cell}><a class="tile" href="${href}">
@@ -478,7 +478,7 @@ ${grid(cfg, album, album.items)}`,
 }
 
 function stage(cfg: SiteConfig, album: Album, item: Item): string {
-  const source = originalUrl(cfg, album.slug, item.file);
+  const source = originalUrl(cfg, album.store, item.file);
   const alt = esc(altFor(item));
 
   if (item.kind === "audio") {
@@ -493,7 +493,7 @@ function stage(cfg: SiteConfig, album: Album, item: Item): string {
       item.width && item.height ? ` width="${item.width}" height="${item.height}"` : "";
     return `<div class="stage">
 <video controls preload="metadata" playsinline${dims}
-       poster="${esc(posterUrl(cfg, album.slug, item))}"
+       poster="${esc(posterUrl(cfg, album.store, item))}"
        src="${esc(source)}"></video>
 </div>`;
   }
@@ -501,8 +501,8 @@ function stage(cfg: SiteConfig, album: Album, item: Item): string {
   const dims =
     item.width && item.height ? ` width="${item.width}" height="${item.height}"` : "";
   return `<div class="stage">
-<img src="${esc(scaledUrl(cfg, album.slug, item.file, cfg.sizes.desktop))}"
-     srcset="${esc(srcset(cfg, album.slug, item.file))}"
+<img src="${esc(scaledUrl(cfg, album.store, item.file, cfg.sizes.desktop))}"
+     srcset="${esc(srcset(cfg, album.store, item.file))}"
      sizes="(max-width: 700px) 100vw, min(1600px, 90vw)"${dims}
      alt="${alt}" decoding="async">
 </div>`;

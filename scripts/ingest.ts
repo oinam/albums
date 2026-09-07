@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "nod
 import { join } from "node:path";
 import exifr from "exifr";
 import { loadConfig, stagingDir } from "./lib/config.ts";
-import { kindFor, readItems } from "./lib/albums.ts";
+import { kindFor, readItems, readStore } from "./lib/albums.ts";
 import { writeItems } from "./lib/metadata.ts";
 import type { Item } from "./lib/albums.ts";
 import { deriveId } from "./lib/ids.ts";
@@ -35,12 +35,12 @@ function takenAt(raw: unknown): string | undefined {
   return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`;
 }
 
-async function describeFile(slug: string, dir: string, file: string): Promise<Item> {
+async function describeFile(store: string, dir: string, file: string): Promise<Item> {
   const path = join(dir, file);
   const kind = kindFor(file);
   if (!kind) throw new Error(`Unsupported file type: ${path}`);
 
-  const item: Item = { id: deriveId(slug, file), file, kind };
+  const item: Item = { id: deriveId(store, file), file, kind };
 
   if (kind !== "photo") {
     const probe = probeMedia(path);
@@ -72,7 +72,7 @@ async function describeFile(slug: string, dir: string, file: string): Promise<It
   return item;
 }
 
-function ensureAlbumMeta(slug: string, albumDir: string, items: Item[]): void {
+function ensureAlbumMeta(slug: string, albumDir: string, files: string[]): void {
   const path = join(albumDir, "album.md");
   if (existsSync(path)) return;
 
@@ -81,7 +81,7 @@ function ensureAlbumMeta(slug: string, albumDir: string, items: Item[]): void {
   writeFileSync(
     path,
     `---
-title: ${parsed.title || slug}${items[0] ? `\ncover: ${items[0].file}` : ""}
+title: ${parsed.title || slug}${files[0] ? `\ncover: ${files[0]}` : ""}
 # Optional: date, date_end, location. Anything below this block is the
 # album's description. See docs/album-metadata.md
 ---
@@ -145,16 +145,22 @@ async function ingestAlbum(
   const albumDir = join(ALBUMS, slug);
   mkdirSync(albumDir, { recursive: true });
 
+  // album.md has to exist before its `store:` can be read, and the store has to be
+  // known before an id is seeded from it — so the metadata is settled first, from
+  // the staged filenames rather than from scanned items.
+  ensureAlbumMeta(slug, albumDir, files);
+  const store = readStore(albumDir, slug);
+  if (store !== slug) console.log(`  media stored at ${prefix}/${store}/`);
+
   const reading = progress("reading", files.length);
   const scanned: Item[] = [];
   for (const file of files) {
     reading.step(file);
-    scanned.push(await describeFile(slug, stageDir, file));
+    scanned.push(await describeFile(store, stageDir, file));
   }
   reading.done();
 
   const items = sortItems(merge(readItems(albumDir), scanned));
-  ensureAlbumMeta(slug, albumDir, items);
   writeItems(albumDir, items);
 
   if (noUpload) {
@@ -167,7 +173,7 @@ async function ingestAlbum(
   let uploaded = 0;
   let skipped = 0;
   for (const item of items) {
-    const key = `${prefix}/${slug}/${item.file}`;
+    const key = `${prefix}/${store}/${item.file}`;
     const path = join(stageDir, item.file);
     uploading.step(item.file, formatBytes(statSync(path).size));
     const result = await upload(bucket, key, path);

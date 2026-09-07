@@ -64,11 +64,11 @@ function assertUniqueIds(albums: Album[]): void {
       const previous = seen.get(item.id);
       if (previous) {
         throw new Error(
-          `Duplicate photo id "${item.id}" in ${album.slug}/${item.file} and ${previous}. ` +
+          `Duplicate photo id "${item.id}" in ${album.store}/${item.file} and ${previous}. ` +
             `Ids are permalinks — change one by hand in photos.json.`,
         );
       }
-      seen.set(item.id, `${album.slug}/${item.file}`);
+      seen.set(item.id, `${album.store}/${item.file}`);
     }
   }
 }
@@ -89,6 +89,27 @@ function assertUniqueAlbumPaths(albums: Album[]): void {
       );
     }
     seen.set(album.path, album.slug);
+  }
+}
+
+/**
+ * `store:` lets two albums name the same R2 prefix, and nothing downstream would
+ * notice: both would render the same pictures under different titles, and prune
+ * would see one prefix claimed twice. That is "a photo in two albums" arriving
+ * through the back door, which this archive deliberately does not do — so the
+ * build stops instead.
+ */
+function assertUniqueStores(albums: Album[]): void {
+  const seen = new Map<string, string>();
+  for (const album of albums) {
+    const previous = seen.get(album.store);
+    if (previous) {
+      throw new Error(
+        `Albums "${previous}" and "${album.slug}" both store their media at ` +
+          `${album.store}/. One album, one prefix — drop or change a "store:".`,
+      );
+    }
+    seen.set(album.store, album.slug);
   }
 }
 
@@ -118,6 +139,7 @@ export function buildSite(cfg: SiteConfig, out: string = OUT): BuildResult {
   const albums = loadAlbums();
   assertUniqueIds(albums);
   assertUniqueAlbumPaths(albums);
+  assertUniqueStores(albums);
 
   configureChrome(stylesheetHref());
 

@@ -83,8 +83,8 @@ class Entry {
     const { width, height } = thumbSize(this.cfg, orientation);
     const src = this.url(
       item.kind === "video"
-        ? posterThumbUrl(this.cfg, album.slug, item, orientation)
-        : thumbUrl(this.cfg, album.slug, item.file, orientation),
+        ? posterThumbUrl(this.cfg, album.store, item, orientation)
+        : thumbUrl(this.cfg, album.store, item.file, orientation),
     );
     return `<media:thumbnail url="${escapeXml(src)}" width="${width}" height="${height}"/>`;
   }
@@ -109,14 +109,14 @@ class Entry {
 
     if (item.kind === "photo") {
       const src = this.url(
-        scaledUrl(this.cfg, album.slug, item.file, this.cfg.sizes.desktop),
+        scaledUrl(this.cfg, album.store, item.file, this.cfg.sizes.desktop),
       );
       const size = scaledSize(item, this.cfg.sizes.desktop);
       const dims = size ? ` width="${size.width}" height="${size.height}"` : "";
       return `<media:content url="${escapeXml(src)}" medium="image"${dims}/>`;
     }
 
-    const src = this.url(originalUrl(this.cfg, album.slug, item.file));
+    const src = this.url(originalUrl(this.cfg, album.store, item.file));
     const dims =
       item.width !== undefined && item.height !== undefined
         ? ` width="${item.width}" height="${item.height}"`
@@ -141,7 +141,7 @@ class Entry {
 
     if (item.kind === "photo") {
       const src = this.url(
-        scaledUrl(this.cfg, album.slug, item.file, this.cfg.sizes.phone),
+        scaledUrl(this.cfg, album.store, item.file, this.cfg.sizes.phone),
       );
       const size = scaledSize(item, this.cfg.sizes.phone);
       const dims = size ? ` width="${size.width}" height="${size.height}"` : "";
@@ -149,7 +149,7 @@ class Entry {
         `<a href="${href}"><img src="${escapeXml(src)}" alt="${alt}"${dims}></a>`,
       );
     } else if (item.kind === "video") {
-      const src = this.url(posterUrl(this.cfg, album.slug, item));
+      const src = this.url(posterUrl(this.cfg, album.store, item));
       parts.push(`<a href="${href}"><img src="${escapeXml(src)}" alt="${alt}"></a>`);
     }
 

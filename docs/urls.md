@@ -117,9 +117,14 @@ the date: `albums/1945-08-15-calcutta/` is served at `/album/calcutta/`. The dat
 is how you arrange the shelf, and arranging the shelf is not something a visitor
 should have to read.
 
-The folder name does not disappear — it is still the album's identity on disk and
-still its prefix in R2, so renaming a folder to reorder the home page would move
-every object in the bucket. Only the URL drops the date.
+The folder name does not disappear — it is still the album's identity on disk, and
+by default its prefix in R2. Only the URL drops the date.
+
+That default is a default and not a rule, because it used to be one and the rule
+had a sharp edge: renaming a folder to fix a date moved every object in the bucket
+out from under the album, which went blank until the files were uploaded again.
+`store:` in `album.md` pins the prefix so the shelf can be rearranged without the
+bucket following. See [Album metadata](/album-metadata/).
 
 Two folders whose names match after the date — `2005-06-07-london` and
 `2026-06-16-london` — would both want `/album/london/`. The build stops with both

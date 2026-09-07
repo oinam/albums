@@ -123,9 +123,33 @@ The week we built half the office out of Lego. Nobody got any work done.
 | `date_end` | no       | Makes it a range. Rendered as `Jun 14–17, 2005`.                                                                                                                                                      |
 | `location` | no       | Free text, shown under the title.                                                                                                                                                                     |
 | `cover`    | no       | Filename shown as the album's cover on the home page. Defaults to the first item.                                                                                                                     |
+| `store`    | no       | The R2 prefix this album's media lives under. Defaults to the folder name, which is what almost every album wants. Set it only after renaming a folder — see below.                                   |
 
 Everything below the frontmatter is Markdown and is rendered on the album page.
 The ingest script writes this file once and never touches it again.
+
+### `store:`, and when you need it
+
+An album's media lives at `albums/<folder>/<file>` in R2, so the folder name is
+also a bucket prefix. Rename the folder — to fix a date, to sharpen a title — and
+every one of those URLs moves, while the objects do not. The album goes blank.
+
+`store:` is the seam. It pins the prefix to whatever the bucket already holds, and
+the folder is then free to be renamed as often as you like:
+
+```yaml
+store: "2024-06-21-the-next-web"
+```
+
+Leave it out and the folder name is used, which is the right answer for every
+album that has never been renamed — most of them. Two albums may not name the same
+store; the build stops if they do, because one prefix serving two albums is a photo
+in two albums by another route, which this archive does not do.
+
+The alternative is to move the objects instead, by re-staging the album in
+`_incoming/` and running `mise run ingest`. That is the tidier bucket and the
+slower afternoon. Either way `mise run prune` reports against what the albums
+claim, so it will not call a pinned prefix stale.
 
 ## `albums/<slug>/photos.json`
 

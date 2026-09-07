@@ -49,13 +49,17 @@ export interface AlbumMeta {
   date_end?: string;
   location?: string;
   cover?: string;
+  /**
+   * Where this album's media sits in R2, when that is no longer the folder name.
+   * Optional, and absent on almost every album — see `store` on Album below.
+   */
+  store?: string;
 }
 
 export interface Album {
   /**
-   * The folder name, date prefix and all. It is the album's identity on disk and
-   * its prefix in R2, so it must not follow the URL when the folder is renamed
-   * for sorting.
+   * The folder name, date prefix and all. The album's identity on disk, and the
+   * default for `store` — but only the default. Renaming a folder changes this.
    */
   slug: string;
   /**
@@ -64,6 +68,12 @@ export interface Album {
    * a visitor should have to read.
    */
   path: string;
+  /**
+   * The R2 prefix its media actually lives under: `store:` in album.md, else the
+   * folder name. The two part company only when a folder is renamed — moving a
+   * date or a title moves the shelf, and the bucket should not have to follow.
+   */
+  store: string;
   meta: AlbumMeta;
   /**
    * Ordering only, never displayed. The folder's date prefix is how you arrange
@@ -176,6 +186,22 @@ export function plainText(markdown: string): string {
     .trim();
 }
 
+/** `store:` when it says something, the folder name when it does not. */
+function storeOf(value: unknown, slug: string): string {
+  return typeof value === "string" && value !== "" ? value : slug;
+}
+
+/**
+ * The R2 prefix for an album folder, without loading the album. Ingest needs it
+ * before there are any items to load.
+ */
+export function readStore(albumDir: string, slug: string): string {
+  const metaPath = join(albumDir, "album.md");
+  if (!existsSync(metaPath)) return slug;
+  const raw = matter(readFileSync(metaPath, "utf8")).data as Record<string, unknown>;
+  return storeOf(raw.store, slug);
+}
+
 function readAlbum(root: string, slug: string): Album | null {
   const dir = join(root, slug);
   const metaPath = join(dir, "album.md");
@@ -199,6 +225,7 @@ function readAlbum(root: string, slug: string): Album | null {
   return {
     slug,
     path: fromFolder.name,
+    store: storeOf(meta.store, slug),
     sortKey: fromFolder.date ?? fromMeta ?? "",
     meta: meta as AlbumMeta,
     description,

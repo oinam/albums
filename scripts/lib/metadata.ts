@@ -76,7 +76,10 @@ export function removeItem(slug: string, id: string): string {
   return gone.file;
 }
 
-const META_ORDER = ["title", "date", "date_end", "location", "cover"] as const;
+// `store` sits last because it is the one field here that is not about the album
+// as a reader meets it. Dropping it from this list would have the editor's first
+// save silently unstick an album from its media.
+const META_ORDER = ["title", "date", "date_end", "location", "cover", "store"] as const;
 
 /**
  * Frontmatter is built by hand rather than round-tripped through a YAML writer.
