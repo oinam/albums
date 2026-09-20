@@ -43,7 +43,9 @@ mise run ingest
 
 For each file this reads the dimensions and EXIF, assigns a permanent media id,
 uploads to R2, and writes `albums/<slug>/photos.json`. It creates `album.md` the
-first time with the title and date guessed from the folder name.
+first time, with a title guessed from the folder name and the first file as the
+cover, written in the same quoted form the editor saves — see
+[Album metadata](/album-metadata/).
 
 It says where it is while it does it. Each album prints its file count and then a
 single line that rewrites in place, one for reading and one for uploading:

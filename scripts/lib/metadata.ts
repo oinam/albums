@@ -87,17 +87,36 @@ const META_ORDER = ["title", "date", "date_end", "location", "cover", "store"] a
  * `2026-06-16T00:00:00.000Z`; every one of these fields is a string we control,
  * and a JSON scalar is always valid YAML, so quoting each value keeps dates,
  * colons and leading digits intact.
- *
+ */
+function frontmatter(meta: AlbumMeta): string {
+  return META_ORDER.filter((key) => meta[key] !== undefined && meta[key] !== "")
+    .map((key) => `${key}: ${JSON.stringify(meta[key])}`)
+    .join("\n");
+}
+
+/**
  * Comments in the frontmatter do not survive an edit — the file is rewritten, not
  * patched.
  */
 function albumMarkdown(meta: AlbumMeta, description: string): string {
-  const front = META_ORDER.filter((key) => meta[key] !== undefined && meta[key] !== "")
-    .map((key) => `${key}: ${JSON.stringify(meta[key])}`)
-    .join("\n");
-
+  const front = frontmatter(meta);
   const body = description.trim();
   return body ? `---\n${front}\n---\n\n${body}\n` : `---\n${front}\n---\n`;
+}
+
+/**
+ * The file ingest leaves behind for an album it has just met: what the folder
+ * name could tell it, and a note about the rest. Quoted like every other write
+ * here, so the first hand edit has the right form to copy.
+ */
+export function starterAlbumMarkdown(meta: AlbumMeta): string {
+  return `---
+${frontmatter(meta)}
+# Optional: date, date_end, location. Anything below this block is the
+# album's description. See docs/album-metadata.md
+---
+
+`;
 }
 
 export function updateAlbum(slug: string, meta: AlbumMeta, description: string): void {

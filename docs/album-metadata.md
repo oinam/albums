@@ -106,11 +106,11 @@ way — write `[a link](https://example.com)` rather than an `<a>` tag, in eithe
 
 ```markdown
 ---
-title: Macromedia Lego Team
-date: 2005-06-14
-date_end: 2005-06-17
-location: San Francisco, CA
-cover: dsc_0142.jpg
+title: "Macromedia Lego Team"
+date: "2005-06-14"
+date_end: "2005-06-17"
+location: "San Francisco, CA"
+cover: "dsc_0142.jpg"
 ---
 
 The week we built half the office out of Lego. Nobody got any work done.
@@ -126,7 +126,14 @@ The week we built half the office out of Lego. Nobody got any work done.
 | `store`    | no       | The R2 prefix this album's media lives under. Defaults to the folder name, which is what almost every album wants. Set it only after renaming a folder — see below.                                   |
 
 Everything below the frontmatter is Markdown and is rendered on the album page.
-The ingest script writes this file once and never touches it again.
+The ingest script writes this file once — a `title` from the folder name and the
+first staged file as `cover` — and never touches it again.
+
+Every value is quoted, by ingest and by the local editor alike, and a hand edit
+should keep that form. Bare YAML reads `2026-06-16` as a timestamp and a bare
+`1965` as a number; the quotes are what keep a date, a colon or a leading digit
+the string it was written as. Unquoted values still parse — most of the older
+albums here are written that way — so this is a convention, not a requirement.
 
 ### `store:`, and when you need it
 

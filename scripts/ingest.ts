@@ -3,8 +3,8 @@ import { join } from "node:path";
 import exifr from "exifr";
 import { loadConfig, stagingDir } from "./lib/config.ts";
 import { kindFor, readItems, readStore } from "./lib/albums.ts";
-import { writeItems } from "./lib/metadata.ts";
-import type { Item } from "./lib/albums.ts";
+import { starterAlbumMarkdown, writeItems } from "./lib/metadata.ts";
+import type { AlbumMeta, Item } from "./lib/albums.ts";
 import { deriveId } from "./lib/ids.ts";
 import { parseSlug } from "./lib/slug.ts";
 import { applyOrientation, readDimensions } from "./lib/dimensions.ts";
@@ -77,17 +77,10 @@ function ensureAlbumMeta(slug: string, albumDir: string, files: string[]): void 
   if (existsSync(path)) return;
 
   const parsed = parseSlug(slug);
+  const meta: AlbumMeta = { title: parsed.title || slug };
+  if (files[0]) meta.cover = files[0];
 
-  writeFileSync(
-    path,
-    `---
-title: ${parsed.title || slug}${files[0] ? `\ncover: ${files[0]}` : ""}
-# Optional: date, date_end, location. Anything below this block is the
-# album's description. See docs/album-metadata.md
----
-
-`,
-  );
+  writeFileSync(path, starterAlbumMarkdown(meta));
   console.log(`  created ${path} — yours to edit from here on`);
 }
 
