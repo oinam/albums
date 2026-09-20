@@ -132,8 +132,8 @@ first staged file as `cover` — and never touches it again.
 Every value is quoted, by ingest and by the local editor alike, and a hand edit
 should keep that form. Bare YAML reads `2026-06-16` as a timestamp and a bare
 `1965` as a number; the quotes are what keep a date, a colon or a leading digit
-the string it was written as. Unquoted values still parse — most of the older
-albums here are written that way — so this is a convention, not a requirement.
+the string it was written as. Unquoted values still parse, so this is a
+convention, not a requirement.
 
 ### `store:`, and when you need it
 
