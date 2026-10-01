@@ -15,7 +15,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import sharp from "sharp";
 import { loadConfig, stagingDir } from "./lib/config.ts";
-import { newestFirst, readItems } from "./lib/albums.ts";
+import { newestFirst, readItems, readStore } from "./lib/albums.ts";
 import { contentType } from "./lib/mime.ts";
 import { parseSlug } from "./lib/slug.ts";
 import { removeItem, updateAlbum, updateItem } from "./lib/metadata.ts";
@@ -48,8 +48,21 @@ const cfg = loadConfig();
 cfg.media.local = true;
 const staging = stagingDir();
 
+/** Store prefix → album folder; refreshed on every rebuild. */
+let folders = new Map<string, string>();
+
+function albumFolders(): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const entry of readdirSync("albums", { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    map.set(readStore(join("albums", entry.name), entry.name), entry.name);
+  }
+  return map;
+}
+
 function rebuild(): void {
   try {
+    folders = albumFolders();
     const { albums, items } = buildSite(cfg, DEV_OUT);
     console.log(`  rebuilt — ${albums} album(s), ${items} item page(s)`);
   } catch (error) {
@@ -79,14 +92,19 @@ function readRedirects(): Map<string, string> {
 }
 
 /**
- * Local media stands in for R2 plus the edge. `/_media/<prefix>/<slug>/<file>`
- * maps to the staged original in `_incoming/<slug>/<file>`. The underscore keeps
- * it clear of the public `/media/` route.
+ * Local media stands in for R2 plus the edge. `/_media/<prefix>/<store>/<file>`
+ * maps to the staged original in `_incoming/<folder>/<file>`. The URL carries the
+ * store, but staging is by folder, and the two differ once an album pins `store:`.
+ * The underscore keeps it clear of the public `/media/` route.
  */
 function mediaPath(pathname: string): string | null {
   const prefix = `/_media/${cfg.media.prefix}/`;
   if (!pathname.startsWith(prefix)) return null;
-  return within(staging, decodeURIComponent(pathname.slice(prefix.length)));
+  const rest = decodeURIComponent(pathname.slice(prefix.length));
+  const cut = rest.indexOf("/");
+  if (cut === -1) return within(staging, rest);
+  const store = rest.slice(0, cut);
+  return within(staging, `${folders.get(store) ?? store}${rest.slice(cut)}`);
 }
 
 function sitePath(pathname: string): string | null {

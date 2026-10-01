@@ -151,7 +151,8 @@ pages, the album pages, and the redirects — with live rebuilds when you edit
 
 **Media works offline.** Production reads renditions from `/cdn-cgi/image/` on
 Cloudflare, which does not exist on your machine, so the dev server stands in for
-it: `/_media/...` maps to your staged originals in `_incoming/`, and the same three
+it: `/_media/...` maps to your staged originals in `_incoming/<folder>/` — by album
+folder, even when `store:` pins a different prefix — and the same three
 widths are rendered on demand with sharp and cached in `.dev-cache/`. A grid tile
 arrives at about 14 KB rather than dragging a 5 MB original over the wire.
 
