@@ -342,7 +342,8 @@ async function handleEdit(req: IncomingMessage, res: ServerResponse): Promise<vo
         plain(res, 400, `No item ${id} in ${slug}`);
         return;
       }
-      await remove(openBucket(), `${cfg.media.prefix}/${slug}/${target.file}`);
+      const store = readStore(join("albums", slug), slug);
+      await remove(openBucket(), `${cfg.media.prefix}/${store}/${target.file}`);
       removeItem(slug, id);
 
       // The staged original goes too, or the next ingest puts the photo straight
