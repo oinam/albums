@@ -50,11 +50,3 @@ runs `npm run build` and knows nothing about mise.
 `npm run dev` builds with `--local`, which rewrites every media URL to `/media/...`
 and has the dev server render the renditions Cloudflare would. Production output is
 unaffected; see `docs/workflow.md`.
-
-## /odo
-
-The site owner's own task queue, outside the repository. Personal to this install —
-delete this section in a fork.
-
-- Queue: `~/_/Oinam/0-Commands/oinam.com-albums.md`
-- Log: `~/_/Oinam/4-Archives/commandlogs/oinam.com-albums.md`

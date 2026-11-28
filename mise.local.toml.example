@@ -27,7 +27,7 @@ R2_BUCKET = ""
 # ignored directories, and this one is ignored. Point it somewhere outside the repository and
 # the originals stop depending on the repository surviving.
 #
-#   ALBUMS_STAGING = "/Users/brajeshwar/Pictures/oinam-albums"
+#   ALBUMS_STAGING = "/Users/you/Pictures/albums"
 ALBUMS_STAGING = ""
 
 # Only for a bucket created under a JURISDICTION rather than a location hint. A jurisdictional

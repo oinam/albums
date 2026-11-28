@@ -27,7 +27,7 @@ also means `git clean -xdf` deletes it without asking. Set `ALBUMS_STAGING` in
 and the originals no longer depend on the repository surviving:
 
 ```toml
-ALBUMS_STAGING = "/Users/brajeshwar/Pictures/oinam-albums"
+ALBUMS_STAGING = "/Users/you/Pictures/albums"
 ```
 
 The layout inside it is the same: one folder per album, named `YYYY-MM-DD-title`.
