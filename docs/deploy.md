@@ -249,3 +249,17 @@ should say plainly:
 
 Both are dashboard steps, and both are in sections 1 and 2 above. Everything else —
 build command, output directory, the whole static pipeline — comes from the repo.
+
+### The documentation
+
+These pages are Markdown in `docs/`, readable as they stand, and `mise run docs`
+renders them with [Ovellum](https://ovellum.oss.oinam.com/) into `.docs-site/` — a
+plain static site, title taken from `site.host`, with an `llms.txt` and a `.md` copy
+of every page for anyone handing the project to an AI agent. It is not part of the
+album deploy: `npm run build` leaves it out, so publishing it is a second Pages
+project with `npm run docs` as its build command and `.docs-site` as its output.
+It needs no credentials.
+
+Serve it from its own hostname rather than a path under the album site. Links
+between these pages are written from the root (`/urls/`), and Ovellum does not yet
+prefix them when a `basePath` is set.
