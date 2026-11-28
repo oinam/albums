@@ -2,7 +2,7 @@
 title: "Oinam Software"
 cover: "F364733720.jpeg"
 location: "Bombay, India"
-date: "2003-2005"
+date: "2003-2006"
 ---
 
 [Brajeshwar](https://brajeshwar.com) started Oinam Software Pvt. Ltd. in 2003. Oinam Software was acquired by Mixercast in 2006.
