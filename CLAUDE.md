@@ -56,5 +56,5 @@ unaffected; see `docs/workflow.md`.
 The site owner's own task queue, outside the repository. Personal to this install —
 delete this section in a fork.
 
-- Queue: `~/_/Oinam/1-Projects/devCommands/oinam.com-albums.md`
-- Log: `~/_/Oinam/1-Projects/devLogs/oinam.com-albums.md`
+- Queue: `~/_/Oinam/0-Commands/oinam.com-albums.md`
+- Log: `~/_/Oinam/4-Archives/commandlogs/oinam.com-albums.md`
