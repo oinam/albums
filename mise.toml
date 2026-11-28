@@ -1,6 +1,6 @@
-# albums.oinam.com toolchain + tasks — mise-en-place (https://mise.jdx.dev).
+# Toolchain + tasks — mise-en-place (https://mise.jdx.dev).
 # Pins the Node version everyone builds with (and that Cloudflare Pages should be set to),
-# and hosts the repo tasks. Local secrets (R2 + Anthropic) live in the gitignored
+# and hosts the repo tasks. Local secrets (the R2 credentials) live in the gitignored
 # mise.local.toml — copy mise.local.toml.example to get started.
 #
 #   mise install        # fetch the tools, once

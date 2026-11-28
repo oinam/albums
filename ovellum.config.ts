@@ -8,9 +8,10 @@
 // `import type` is erased when the config loads, so this file has no runtime
 // dependency on `ovellum` resolving here — it's purely for editor autocomplete.
 import type { OvellumUserConfig } from "ovellum";
+import site from "./site.config.json" with { type: "json" };
 
 export default {
-  name: "albums-oinam-com",
+  name: "albums",
   // version: 'auto', // 'auto' reads package.json#version; or a literal like '1.2.0'
   mode: "manual", // 'manual' | 'auto' | 'hybrid'
   input: "docs", // the documentation this project relies on
@@ -18,7 +19,7 @@ export default {
   // defaultFormat: 'md', // 'md' | 'mdx'
 
   site: {
-    title: "albums.oinam.com",
+    title: site.site.host,
     // description: 'One-line summary used in <meta> and the footer.',
     // logo: '/public/logo.svg', // brand mark before the title (theme-flipping monochrome); unset = title only
     // favicon: '/favicon.ico',  // default: a root-level favicon.ico
