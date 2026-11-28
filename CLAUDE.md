@@ -9,6 +9,7 @@ changing anything; keep it current when you do. This file stays short on purpose
 - `docs/workflow.md` — the stage → ingest → build loop
 - `docs/album-metadata.md` — every field in `album.md` and `photos.json`
 - `docs/urls.md` — routes, the size ladder, the EXIF privacy note
+- `docs/design.md` — the interface rules and why each one holds
 - `docs/architecture.md` — why each piece sits where it does
 - `docs/deploy.md` — Cloudflare setup
 - `docs/costs.md` — the bill and what moves it
@@ -37,6 +38,7 @@ mise run ingest     # _incoming/ → EXIF → R2 → photos.json   (needs mise.l
 mise run dev        # local preview on :8788, watches + rebuilds
 mise run build      # → dist/                                (no credentials)
 mise run doctor     # is Cloudflare wired up correctly?      (needs mise.local.toml)
+mise run prune      # delete R2 prefixes no album claims     (dry run by default)
 mise run check      # types + lint + formatting + docs links
 mise run docs       # ovellum build
 ```
