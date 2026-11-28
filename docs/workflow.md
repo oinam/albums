@@ -77,6 +77,11 @@ Re-running is safe. Existing entries keep their id and any wording you have writ
 only dimensions and byte counts are refreshed. Files already in R2 at the same size
 are not re-uploaded.
 
+A failed upload is retried twice, each time from a fresh read of the file, before
+the run gives up. At the end of each album, ingest checks that every item in
+`photos.json` is in R2 — including the ones you did not stage this time — and
+warns, with a non-zero exit, about any that are not.
+
 **Ingest never removes an item.** You only need to stage the files you are adding —
 anything already in `photos.json` survives a run that did not see it, so you can
 empty `_incoming/` whenever you like. To drop a photo, delete its entry by hand and

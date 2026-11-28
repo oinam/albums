@@ -10,7 +10,7 @@ import { parseSlug } from "./lib/slug.ts";
 import { applyOrientation, readDimensions } from "./lib/dimensions.ts";
 import { probeMedia } from "./lib/probe.ts";
 import { formatBytes, progress } from "./lib/progress.ts";
-import { openBucket, upload } from "./lib/r2.ts";
+import { exists, openBucket, upload } from "./lib/r2.ts";
 
 const ALBUMS = "albums";
 
@@ -162,10 +162,12 @@ async function ingestAlbum(
   }
 
   const bucket = openBucket();
-  const uploading = progress("uploading", items.length);
+  // Only what is staged can be uploaded; the rest of the album is already in R2,
+  // which the check below confirms rather than assumes.
+  const uploading = progress("uploading", scanned.length);
   let uploaded = 0;
   let skipped = 0;
-  for (const item of items) {
+  for (const item of scanned) {
     const key = `${prefix}/${store}/${item.file}`;
     const path = join(stageDir, item.file);
     uploading.step(item.file, formatBytes(statSync(path).size));
@@ -175,6 +177,18 @@ async function ingestAlbum(
   }
   uploading.done();
   console.log(`  uploaded ${uploaded}, already present ${skipped}`);
+
+  const missing: string[] = [];
+  for (const item of items) {
+    if (!(await exists(bucket, `${prefix}/${store}/${item.file}`)))
+      missing.push(item.file);
+  }
+  if (missing.length > 0) {
+    process.exitCode = 1;
+    console.error(
+      `  [warning] ${missing.length} item(s) in photos.json are not in R2: ${missing.join(", ")}`,
+    );
+  }
 }
 
 const ALBUM_FLAG = "--album";

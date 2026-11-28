@@ -20,6 +20,8 @@ import { contentType } from "./mime.ts";
  */
 const CACHE_CONTROL = "public, max-age=86400";
 
+const UPLOAD_ATTEMPTS = 3;
+
 export interface Bucket {
   client: S3Client;
   name: string;
@@ -82,17 +84,30 @@ export async function upload(
   const bytes = statSync(path).size;
   if ((await sizeOf(bucket, key)) === bytes) return "skipped";
 
-  await bucket.client.send(
-    new PutObjectCommand({
-      Bucket: bucket.name,
-      Key: key,
-      Body: createReadStream(path),
-      ContentLength: bytes,
-      ContentType: contentType(key),
-      CacheControl: CACHE_CONTROL,
-    }),
-  );
-  return "uploaded";
+  // The SDK cannot retry a stream it has already consumed, so a transient 5xx from
+  // R2 ends the run. Each attempt here opens the file afresh instead.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await bucket.client.send(
+        new PutObjectCommand({
+          Bucket: bucket.name,
+          Key: key,
+          Body: createReadStream(path),
+          ContentLength: bytes,
+          ContentType: contentType(key),
+          CacheControl: CACHE_CONTROL,
+        }),
+      );
+      return "uploaded";
+    } catch (error) {
+      if (attempt >= UPLOAD_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+    }
+  }
+}
+
+export async function exists(bucket: Bucket, key: string): Promise<boolean> {
+  return (await sizeOf(bucket, key)) !== null;
 }
 
 /** Removes one object. Deleting something already gone is not an error in S3. */
