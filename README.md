@@ -6,7 +6,7 @@ by [Oinam](https://oinam.com/)
 
 ## Media Upload
 
-Stage the originals in `_incoming/YYYY-MM-DD-album-title/`, then:
+Stage the originals in `_incoming/YYYY-MM-DD-album-title-timeline-dates/`, then:
 
 ```bash
 # dimensions + EXIF → R2 → albums/<slug>/photos.json
